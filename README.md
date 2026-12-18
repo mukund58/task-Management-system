@@ -12,6 +12,30 @@
 
 I used featured based folder architecture  
 
+## Implemented features
+
+### Frontend
+
+- Register an account and sign in; successful registration returns to the sign-in form.
+- View projects in a dashboard, create projects in a modal, and open a project to see its tasks.
+- Add tasks with an assignee and priority, change task status, filter by status, and delete tasks.
+- Show loading and error states while communicating with the API.
+- Send JWT bearer tokens with API requests and sign out when needed.
+
+### Backend
+
+- ASP.NET Core Minimal API endpoints for registration, login, projects, and tasks.
+- Require JWT authentication for project and task endpoints; passwords are hashed and tokens expire after 10 minutes.
+- Store projects, users, and tasks in PostgreSQL with EF Core and migrations.
+- Validate requests, support task pagination and title search, and handle API exceptions.
+- Soft-delete tasks so deleted items are excluded from normal queries.
+- Cache project listings for five minutes in Redis; Development uses in-memory caching if Redis is not configured.
+
+### Frontend/backend integration
+
+- The React frontend sends project, task, and authentication requests to the ASP.NET Core API through the `/api` proxy.
+- Task creation, status changes, and deletion are reflected in the project view.
+
 ## Backend structure
 
 ```text
