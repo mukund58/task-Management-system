@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TaskManagement.Features.Projects.Entities;
 
 namespace TaskManagement.Features.Auth.Entities;
 
@@ -15,4 +16,6 @@ public class UserAccount
     public string PasswordHash { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<Project> Projects { get; set; } = new List<Project>();
 }

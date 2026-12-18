@@ -69,10 +69,15 @@ namespace backend.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("integer");
+
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
 
                     b.ToTable("Projects");
                 });
@@ -121,6 +126,17 @@ namespace backend.Migrations
                     b.ToTable("Tasks");
                 });
 
+            modelBuilder.Entity("TaskManagement.Features.Projects.Entities.Project", b =>
+                {
+                    b.HasOne("TaskManagement.Features.Auth.Entities.UserAccount", "Owner")
+                        .WithMany("Projects")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
+                });
+
             modelBuilder.Entity("TaskManagement.Features.Tasks.Entities.TaskItem", b =>
                 {
                     b.HasOne("TaskManagement.Features.Projects.Entities.Project", "Project")
@@ -130,6 +146,11 @@ namespace backend.Migrations
                         .IsRequired();
 
                     b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("TaskManagement.Features.Auth.Entities.UserAccount", b =>
+                {
+                    b.Navigation("Projects");
                 });
 
             modelBuilder.Entity("TaskManagement.Features.Projects.Entities.Project", b =>

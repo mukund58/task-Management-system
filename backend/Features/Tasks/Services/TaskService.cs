@@ -13,9 +13,10 @@ public class TaskService(AppDbContext db, ProjectListCache projectListCache)
         int pageSize,
         string? search,
         string? status,
-        int? projectId)
+        int? projectId,
+        int ownerId)
     {
-        var query = db.Tasks.AsQueryable();
+        var query = db.Tasks.Where(task => task.Project.OwnerId == ownerId);
 
         if (projectId.HasValue)
         {
@@ -50,9 +51,10 @@ public class TaskService(AppDbContext db, ProjectListCache projectListCache)
         return new PagedTasksDto(items, page, pageSize, totalCount);
     }
 
-    public async Task<TaskResponseDto?> CreateAsync(CreateTaskDto input)
+    public async Task<TaskResponseDto?> CreateAsync(CreateTaskDto input, int ownerId)
     {
-        if (!await db.Projects.AnyAsync(project => project.Id == input.ProjectId))
+        if (!await db.Projects.AnyAsync(project =>
+            project.Id == input.ProjectId && project.OwnerId == ownerId))
         {
             return null;
         }
@@ -68,14 +70,15 @@ public class TaskService(AppDbContext db, ProjectListCache projectListCache)
 
         db.Tasks.Add(task);
         await db.SaveChangesAsync();
-        await projectListCache.InvalidateAsync();
+        await projectListCache.InvalidateAsync(ownerId);
 
         return ToResponse(task);
     }
 
-    public async Task<TaskResponseDto?> UpdateAsync(int id, UpdateTaskDto input)
+    public async Task<TaskResponseDto?> UpdateAsync(int id, UpdateTaskDto input, int ownerId)
     {
-        var task = await db.Tasks.FirstOrDefaultAsync(item => item.Id == id);
+        var task = await db.Tasks.FirstOrDefaultAsync(item =>
+            item.Id == id && item.Project.OwnerId == ownerId);
         if (task is null)
         {
             return null;
@@ -90,9 +93,10 @@ public class TaskService(AppDbContext db, ProjectListCache projectListCache)
         return ToResponse(task);
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<bool> DeleteAsync(int id, int ownerId)
     {
-        var task = await db.Tasks.FirstOrDefaultAsync(item => item.Id == id);
+        var task = await db.Tasks.FirstOrDefaultAsync(item =>
+            item.Id == id && item.Project.OwnerId == ownerId);
         if (task is null)
         {
             return false;
@@ -100,7 +104,7 @@ public class TaskService(AppDbContext db, ProjectListCache projectListCache)
 
         task.IsDeleted = true;
         await db.SaveChangesAsync();
-        await projectListCache.InvalidateAsync();
+        await projectListCache.InvalidateAsync(ownerId);
         return true;
     }
 

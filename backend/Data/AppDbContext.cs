@@ -19,6 +19,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .HasIndex(user => user.Email)
             .IsUnique();
 
+        modelBuilder.Entity<UserAccount>()
+            .HasMany(user => user.Projects)
+            .WithOne(project => project.Owner)
+            .HasForeignKey(project => project.OwnerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         modelBuilder.Entity<Project>()
             .HasMany(project => project.Tasks)
             .WithOne(task => task.Project)

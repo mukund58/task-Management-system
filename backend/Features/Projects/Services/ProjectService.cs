@@ -8,15 +8,16 @@ namespace TaskManagement.Features.Projects.Services;
 
 public class ProjectService(AppDbContext db, ProjectListCache projectListCache)
 {
-    public async Task<List<ProjectSummaryDto>> GetAllAsync()
+    public async Task<List<ProjectSummaryDto>> GetAllAsync(int ownerId)
     {
-        var cachedProjects = await projectListCache.GetAsync();
+        var cachedProjects = await projectListCache.GetAsync(ownerId);
         if (cachedProjects is not null)
         {
             return cachedProjects;
         }
 
         var projects = await db.Projects
+            .Where(project => project.OwnerId == ownerId)
             .OrderBy(project => project.Name)
             .Select(project => new ProjectSummaryDto(
                 project.Id,
@@ -26,15 +27,15 @@ public class ProjectService(AppDbContext db, ProjectListCache projectListCache)
                 project.Tasks.Count))
             .ToListAsync();
 
-        await projectListCache.SetAsync(projects);
+        await projectListCache.SetAsync(ownerId, projects);
         return projects;
     }
 
-    public async Task<ProjectDetailsDto?> GetByIdAsync(int id)
+    public async Task<ProjectDetailsDto?> GetByIdAsync(int id, int ownerId)
     {
         var project = await db.Projects
             .Include(item => item.Tasks)
-            .FirstOrDefaultAsync(item => item.Id == id);
+            .FirstOrDefaultAsync(item => item.Id == id && item.OwnerId == ownerId);
 
         if (project is null)
         {
@@ -61,18 +62,19 @@ public class ProjectService(AppDbContext db, ProjectListCache projectListCache)
             tasks);
     }
 
-    public async Task<ProjectSummaryDto> CreateAsync(CreateProjectDto input)
+    public async Task<ProjectSummaryDto> CreateAsync(CreateProjectDto input, int ownerId)
     {
         var project = new Project
         {
             Name = input.Name.Trim(),
             Description = input.Description.Trim(),
-            StartDate = input.StartDate!.Value
+            StartDate = input.StartDate!.Value,
+            OwnerId = ownerId
         };
 
         db.Projects.Add(project);
         await db.SaveChangesAsync();
-        await projectListCache.InvalidateAsync();
+        await projectListCache.InvalidateAsync(ownerId);
 
         return new ProjectSummaryDto(
             project.Id,
