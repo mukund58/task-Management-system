@@ -26,6 +26,7 @@ I used featured based folder architecture
 
 - ASP.NET Core Minimal API endpoints for registration, login, projects, and tasks.
 - Require JWT authentication for project and task endpoints; passwords are hashed and tokens expire after 10 minutes.
+- Give each project an owner; users can only list or access their own projects and tasks.
 - Store projects, users, and tasks in PostgreSQL with EF Core and migrations.
 - Validate requests, support task pagination and title search, and handle API exceptions.
 - Soft-delete tasks so deleted items are excluded from normal queries.
@@ -35,6 +36,9 @@ I used featured based folder architecture
 
 - The React frontend sends project, task, and authentication requests to the ASP.NET Core API through the `/api` proxy.
 - Task creation, status changes, and deletion are reflected in the project view.
+- Each signed-in account sees only projects and tasks created under that account.
+
+The project ownership migration removes existing unowned demo projects and their tasks before requiring an owner for each project.
 
 ## Backend structure
 
@@ -71,6 +75,7 @@ backend/
 │   │   │   └── TaskItem.cs
 │   │   └── Services/
 │   │       └── TaskService.cs
+│   ├── AuthenticatedUser.cs
 │   └── RequestValidation.cs
 ├── Middleware/
 ├── Migrations/

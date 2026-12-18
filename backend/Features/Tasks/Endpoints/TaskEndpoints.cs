@@ -1,6 +1,7 @@
 using TaskManagement.Features;
 using TaskManagement.Features.Tasks.DTOs;
 using TaskManagement.Features.Tasks.Services;
+using System.Security.Claims;
 
 namespace TaskManagement.Features.Tasks.Endpoints;
 
@@ -14,6 +15,7 @@ public static class TaskEndpoints
 
         tasks.MapGet("", async (
             TaskService service,
+            ClaimsPrincipal user,
             int page = 1,
             int pageSize = 20,
             string? search = null,
@@ -26,10 +28,17 @@ public static class TaskEndpoints
                     "Page must be positive and pageSize must be between 1 and 100.");
             }
 
-            return Results.Ok(await service.GetAllAsync(page, pageSize, search, status, projectId));
+            var userId = AuthenticatedUser.GetId(user);
+            return userId is null
+                ? Results.Unauthorized()
+                : Results.Ok(await service.GetAllAsync(
+                    page, pageSize, search, status, projectId, userId.Value));
         });
 
-        tasks.MapPost("", async (CreateTaskDto input, TaskService service) =>
+        tasks.MapPost("", async (
+            CreateTaskDto input,
+            ClaimsPrincipal user,
+            TaskService service) =>
         {
             var errors = RequestValidation.Validate(input);
             if (errors.Count > 0)
@@ -37,13 +46,23 @@ public static class TaskEndpoints
                 return Results.ValidationProblem(errors);
             }
 
-            var task = await service.CreateAsync(input);
+            var userId = AuthenticatedUser.GetId(user);
+            if (userId is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            var task = await service.CreateAsync(input, userId.Value);
             return task is null
-                ? Results.BadRequest(new { message = "The specified project does not exist." })
+                ? Results.BadRequest(new { message = "The specified project is unavailable." })
                 : Results.Json(task, statusCode: StatusCodes.Status201Created);
         });
 
-        tasks.MapPut("/{id:int}", async (int id, UpdateTaskDto input, TaskService service) =>
+        tasks.MapPut("/{id:int}", async (
+            int id,
+            UpdateTaskDto input,
+            ClaimsPrincipal user,
+            TaskService service) =>
         {
             var errors = RequestValidation.Validate(input);
             if (errors.Count > 0)
@@ -51,12 +70,31 @@ public static class TaskEndpoints
                 return Results.ValidationProblem(errors);
             }
 
-            var task = await service.UpdateAsync(id, input);
+            var userId = AuthenticatedUser.GetId(user);
+            if (userId is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            var task = await service.UpdateAsync(id, input, userId.Value);
             return task is null ? Results.NotFound() : Results.Ok(task);
         });
 
-        tasks.MapDelete("/{id:int}", async (int id, TaskService service) =>
-            await service.DeleteAsync(id) ? Results.NoContent() : Results.NotFound());
+        tasks.MapDelete("/{id:int}", async (
+            int id,
+            ClaimsPrincipal user,
+            TaskService service) =>
+        {
+            var userId = AuthenticatedUser.GetId(user);
+            if (userId is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            return await service.DeleteAsync(id, userId.Value)
+                ? Results.NoContent()
+                : Results.NotFound();
+        });
 
         return endpoints;
     }
