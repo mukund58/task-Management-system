@@ -1,34 +1,52 @@
 import { useEffect, useState } from 'react'
+import { getCurrentUser, logout } from '../features/auth/authService.js'
 import AuthPage from '../features/auth/pages/AuthPage.jsx'
 import ProjectsPage from '../features/projects/pages/ProjectsPage.jsx'
 
 function App() {
-  const [token, setToken] = useState(() => localStorage.getItem('accessToken') ?? '')
+  const [isAuthenticated, setIsAuthenticated] = useState(null)
 
   useEffect(() => {
+    let active = true
+
+    getCurrentUser()
+      .then(() => {
+        if (active) setIsAuthenticated(true)
+      })
+      .catch(() => {
+        if (active) setIsAuthenticated(false)
+      })
+
     function handleExpiredToken() {
-      setToken('')
+      setIsAuthenticated(false)
     }
 
     window.addEventListener('auth:expired', handleExpiredToken)
-    return () => window.removeEventListener('auth:expired', handleExpiredToken)
+    return () => {
+      active = false
+      window.removeEventListener('auth:expired', handleExpiredToken)
+    }
   }, [])
 
-  function handleAuthenticated(result) {
-    localStorage.setItem('accessToken', result.token)
-    setToken(result.token)
+  function handleAuthenticated() {
+    setIsAuthenticated(true)
   }
 
-  function handleLogout() {
-    localStorage.removeItem('accessToken')
-    setToken('')
+  async function handleLogout() {
+    try {
+      await logout()
+    } finally {
+      setIsAuthenticated(false)
+    }
   }
 
-  return token ? (
-    <ProjectsPage onLogout={handleLogout} />
-  ) : (
-    <AuthPage onAuthenticated={handleAuthenticated} />
-  )
+  if (isAuthenticated === null) {
+    return <main className="auth-screen"><p className="notice">Checking session...</p></main>
+  }
+
+  return isAuthenticated
+    ? <ProjectsPage onLogout={handleLogout} />
+    : <AuthPage onAuthenticated={handleAuthenticated} />
 }
 
 export default App

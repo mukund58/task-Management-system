@@ -1,4 +1,7 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using TaskManagement.Features;
+using TaskManagement.Features.Auth;
 using TaskManagement.Features.Auth.DTOs;
 using TaskManagement.Features.Auth.Services;
 
@@ -26,7 +29,10 @@ public static class AuthEndpoints
                     statusCode: StatusCodes.Status201Created);
         });
 
-        auth.MapPost("/login", async (LoginRequest input, AuthService service) =>
+        auth.MapPost("/login", async (
+            LoginRequest input,
+            AuthService service,
+            HttpContext context) =>
         {
             var errors = RequestValidation.Validate(input);
             if (errors.Count > 0)
@@ -35,11 +41,32 @@ public static class AuthEndpoints
             }
 
             var result = await service.LoginAsync(input);
-            return result is null
-                ? Results.Json(
+            if (result is null)
+            {
+                return Results.Json(
                     new { message = "Invalid email or password." },
-                    statusCode: StatusCodes.Status401Unauthorized)
-                : Results.Ok(result);
+                    statusCode: StatusCodes.Status401Unauthorized);
+            }
+
+            context.Response.Cookies.Append(
+                AuthCookie.Name,
+                result.Token,
+                AuthCookie.CreateOptions(result.ExpiresAtUtc));
+            return Results.Ok(new AuthResponse(result.ExpiresAtUtc, result.Email));
+        });
+
+        auth.MapGet("/me", (ClaimsPrincipal user) =>
+        {
+            var email = user.FindFirstValue(JwtRegisteredClaimNames.Email);
+            return email is null
+                ? Results.Unauthorized()
+                : Results.Ok(new { email });
+        }).RequireAuthorization();
+
+        auth.MapPost("/logout", (HttpContext context) =>
+        {
+            context.Response.Cookies.Delete(AuthCookie.Name, AuthCookie.CreateOptions());
+            return Results.NoContent();
         });
 
         return endpoints;

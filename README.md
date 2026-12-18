@@ -8,7 +8,6 @@
 
 <img width="1908" height="1058" alt="image" src="https://github.com/user-attachments/assets/7993c43d-b065-451f-a411-30604049f636" />
 
-I used featured based folder architecture  
 
 ## Demo Video
 https://github.com/user-attachments/assets/cd6f5a58-36e3-44a8-aca9-f9729c6c762f
@@ -24,12 +23,13 @@ https://github.com/user-attachments/assets/cd6f5a58-36e3-44a8-aca9-f9729c6c762f
 - View projects in a dashboard, create projects in a modal, and open a project to see its tasks.
 - Add tasks with an assignee and priority, change task status, filter by status, and delete tasks.
 - Show loading and error states while communicating with the API.
-- Send JWT bearer tokens with API requests and sign out when needed.
+- Keep the JWT in a Secure, HttpOnly, SameSite=Strict cookie and sign out when needed.
 
 ### Backend
 
 - ASP.NET Core Minimal API endpoints for registration, login, projects, and tasks.
-- Require JWT authentication for project and task endpoints; passwords are hashed and tokens expire after 10 minutes.
+- Require JWT cookie authentication for project and task endpoints; passwords are hashed and tokens expire after 10 minutes.
+- Set and clear the authentication cookie through login and logout endpoints; the frontend checks the current session on load.
 - Give each project an owner; users can only list or access their own projects and tasks.
 - Store projects, users, and tasks in PostgreSQL with EF Core and migrations.
 - Validate requests, support task pagination and title search, and handle API exceptions.
@@ -38,12 +38,13 @@ https://github.com/user-attachments/assets/cd6f5a58-36e3-44a8-aca9-f9729c6c762f
 
 ### Frontend/backend integration
 
-- The React frontend sends project, task, and authentication requests to the ASP.NET Core API through the `/api` proxy.
+- The React frontend sends project, task, and authentication requests to the ASP.NET Core API through the `/api` proxy, including cookies.
 - Task creation, status changes, and deletion are reflected in the project view.
 - Each signed-in account sees only projects and tasks created under that account.
 
 The project ownership migration removes existing unowned demo projects and their tasks before requiring an owner for each project.
 
+I have used featured based folder architecture
 ## Backend structure
 
 ```text

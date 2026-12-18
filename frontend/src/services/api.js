@@ -1,10 +1,9 @@
 export async function request(path, options = {}) {
-  const token = localStorage.getItem('accessToken')
   const response = await fetch(path, {
     ...options,
+    credentials: 'include',
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
   })
@@ -21,8 +20,7 @@ export async function request(path, options = {}) {
     data = { message: text }
   }
 
-  if (response.status === 401 && token) {
-    localStorage.removeItem('accessToken')
+  if (response.status === 401 && path !== '/api/auth/login') {
     window.dispatchEvent(new Event('auth:expired'))
   }
 

@@ -31,13 +31,12 @@ public class AuthService(
         return true;
     }
 
-    public async Task<AuthResponse?> LoginAsync(LoginRequest input)
+    public async Task<IssuedAuthToken?> LoginAsync(LoginRequest input)
     {
         var email = input.Email.Trim().ToLowerInvariant();
         var user = await db.Users.SingleOrDefaultAsync(account => account.Email == email);
         if (user is null ||
-            passwordHasher.VerifyHashedPassword(user, user.PasswordHash, input.Password) ==
-            PasswordVerificationResult.Failed)
+            passwordHasher.VerifyHashedPassword(user, user.PasswordHash, input.Password) == PasswordVerificationResult.Failed)
         {
             return null;
         }
@@ -45,7 +44,7 @@ public class AuthService(
         return CreateToken(user);
     }
 
-    private AuthResponse CreateToken(UserAccount user)
+    private IssuedAuthToken CreateToken(UserAccount user)
     {
         var expiresAt = DateTime.UtcNow.AddMinutes(10);
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Key));
@@ -63,6 +62,6 @@ public class AuthService(
             expires: expiresAt,
             signingCredentials: credentials);
 
-        return new AuthResponse(new JwtSecurityTokenHandler().WriteToken(token), expiresAt, user.Email);
+        return new IssuedAuthToken(new JwtSecurityTokenHandler().WriteToken(token), expiresAt, user.Email);
     }
 }

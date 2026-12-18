@@ -13,3 +13,11 @@ export function login(credentials) {
     body: JSON.stringify(credentials),
   })
 }
+
+export function getCurrentUser() {
+  return request('/api/auth/me')
+}
+
+export function logout() {
+  return request('/api/auth/logout', { method: 'POST' })
+}

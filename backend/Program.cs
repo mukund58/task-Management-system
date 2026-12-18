@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using TaskManagement.Data;
 using TaskManagement.Features.Auth.Endpoints;
+using TaskManagement.Features.Auth;
 using TaskManagement.Features.Auth.Entities;
 using TaskManagement.Features.Auth.Services;
 using TaskManagement.Features.Projects.Endpoints;
@@ -55,6 +56,14 @@ builder.Services
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                context.Token = context.Request.Cookies[AuthCookie.Name];
+                return Task.CompletedTask;
+            }
+        };
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,

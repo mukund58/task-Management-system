@@ -27,4 +27,6 @@ public class LoginRequest
     public string Password { get; set; } = string.Empty;
 }
 
-public record AuthResponse(string Token, DateTime ExpiresAtUtc, string Email);
+public record AuthResponse(DateTime ExpiresAtUtc, string Email);
+
+public record IssuedAuthToken(string Token, DateTime ExpiresAtUtc, string Email);
