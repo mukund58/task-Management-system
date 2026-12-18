@@ -8,9 +8,13 @@
 
 <img width="1908" height="1058" alt="image" src="https://github.com/user-attachments/assets/7993c43d-b065-451f-a411-30604049f636" />
 
+I used featured based folder architecture  
+
+## Demo Video
+https://github.com/user-attachments/assets/cd6f5a58-36e3-44a8-aca9-f9729c6c762f
+
 ## Task checklist
 
-I used featured based folder architecture  
 
 ## Implemented features
 
