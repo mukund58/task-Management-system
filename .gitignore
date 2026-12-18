@@ -1,0 +1,16 @@
+# Local environment files and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/.envrc
+**/secrets.json
+*.pem
+*.p12
+*.pfx
+*.key
+
+# Build output
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
