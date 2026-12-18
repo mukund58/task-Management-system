@@ -1,9 +1,16 @@
 # Mini Project & Task Management System
 
+## Screenshots
+
+<img width="1908" height="1058" alt="image" src="https://github.com/user-attachments/assets/27f2987a-0668-45cf-ad24-c5ba59aca8c0" />
+
+<img width="1908" height="1058" alt="image" src="https://github.com/user-attachments/assets/27ae1e22-9834-4fb6-8a91-ad00f2c3d9e3" />
+
+<img width="1908" height="1058" alt="image" src="https://github.com/user-attachments/assets/7993c43d-b065-451f-a411-30604049f636" />
 
 ## Task checklist
 
-I used featured based architecture
+I used featured based folder architecture  
 
 ## Backend structure
 
